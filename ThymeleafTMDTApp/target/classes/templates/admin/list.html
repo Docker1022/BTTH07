@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout_admin}">
+<head>
+    <title>Danh Sách Danh Mục</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <!-- Flash Messages -->
+        <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${message}">Thành công!</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}">Lỗi!</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        
+        <!-- Search Form -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5><i class="fas fa-search"></i> Tìm Kiếm</h5>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/admin/categories}" method="get" class="row g-3">
+                    <div class="col-md-8">
+                        <input type="text" class="form-control" th:name="keyword" th:value="${keyword}" placeholder="Nhập tên danh mục...">
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i> Tìm</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- List Table -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="fas fa-list"></i> Danh Sách Danh Mục (<span th:text="${categories.totalElements}">0</span>)</h5>
+                <a th:href="@{/admin/categories/add}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Thêm Mới
+                </a>
+            </div>
+            <div class="card-body">
+                <div th:if="${categories.empty}" class="text-center text-muted py-4">
+                    <i class="fas fa-inbox fa-3x mb-3"></i>
+                    <p>Chưa có danh mục nào. <a th:href="@{/admin/categories/add}">Thêm ngay!</a></p>
+                </div>
+                <div th:unless="${categories.empty}">
+                    <table class="table table-hover table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Tên</th>
+                                <th>Mô Tả</th>
+                                <th>Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="category : ${categories.content}">
+                                <td th:text="${category.id}">1</td>
+                                <td>
+                                    <strong th:text="${category.name}">Tên</strong>
+                                    <br><small class="text-muted" th:text="${category.description}">Mô tả</small>
+                                </td>
+                                <td th:text="${category.description ?: 'N/A'}">Mô tả</td>
+                                <td>
+                                    <a th:href="@{/admin/categories/edit/{id}(id=${category.id})}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit"></i> Sửa
+                                    </a>
+                                    <a th:href="@{/admin/categories/delete/{id}(id=${category.id})}" 
+                                       class="btn btn-sm btn-outline-danger" 
+                                       onclick="return confirm('Xóa danh mục này?')">
+                                        <i class="fas fa-trash"></i> Xóa
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <!-- Pagination -->
+                    <nav th:if="${totalPages > 1}">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                                <a class="page-link" th:href="@{/admin/categories(page=${currentPage - 1}, keyword=${keyword})}">Trước</a>
+                            </li>
+                            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                                th:classappend="${i == currentPage} ? 'active'">
+                                <a class="page-link" th:href="@{/admin/categories(page=${i}, keyword=${keyword})}" th:text="${i + 1}">1</a>
+                            </li>
+                            <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                                <a class="page-link" th:href="@{/admin/categories(page=${currentPage + 1}, keyword=${keyword})}">Sau</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
